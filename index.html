@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صداتو | AI Karaoke</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Vazirmatn',sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+overflow:hidden;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.bg{
+position:absolute;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at top left,#7c3aed55,transparent 30%),
+radial-gradient(circle at bottom right,#06b6d455,transparent 30%),
+#050816;
+animation:bgmove 8s infinite alternate;
+}
+
+@keyframes bgmove{
+from{filter:hue-rotate(0deg)}
+to{filter:hue-rotate(40deg)}
+}
+
+.container{
+position:relative;
+z-index:2;
+width:92%;
+max-width:1000px;
+padding:40px;
+background:#ffffff10;
+border:1px solid #ffffff20;
+backdrop-filter:blur(20px);
+border-radius:30px;
+box-shadow:0 0 60px #00000080;
+}
+
+.logo{
+font-size:70px;
+font-weight:900;
+text-align:center;
+background:linear-gradient(45deg,#8b5cf6,#06b6d4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+text-align:center;
+opacity:.7;
+margin-bottom:40px;
+}
+
+.inputs{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+input{
+padding:18px;
+border:none;
+border-radius:16px;
+background:#ffffff15;
+color:white;
+font-size:18px;
+outline:none;
+}
+
+button{
+margin-top:25px;
+width:100%;
+padding:18px;
+border:none;
+border-radius:18px;
+background:linear-gradient(45deg,#7c3aed,#06b6d4);
+color:white;
+font-size:20px;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.02);
+box-shadow:0 0 25px #8b5cf6;
+}
+
+.song-info{
+margin-top:30px;
+text-align:center;
+font-size:24px;
+font-weight:bold;
+}
+
+.note-area{
+margin-top:40px;
+height:180px;
+background:#ffffff08;
+border-radius:20px;
+position:relative;
+overflow:hidden;
+padding:20px;
+}
+
+.note-line{
+position:absolute;
+height:12px;
+background:linear-gradient(90deg,#8b5cf6,#06b6d4);
+border-radius:20px;
+animation:moveNote 8s linear infinite;
+animation-play-state:paused;
+}
+
+.note1{
+top:40px;
+width:200px;
+animation-delay:0s;
+}
+
+.note2{
+top:90px;
+width:260px;
+animation-delay:2s;
+}
+
+.note3{
+top:140px;
+width:180px;
+animation-delay:4s;
+}
+
+@keyframes moveNote{
+from{
+right:-300px;
+}
+to{
+right:110%;
+}
+}
+
+.lyrics{
+margin-top:40px;
+font-size:36px;
+text-align:center;
+font-weight:bold;
+min-height:80px;
+}
+
+.score{
+margin-top:30px;
+text-align:center;
+font-size:52px;
+font-weight:900;
+color:#22c55e;
+}
+
+.visualizer{
+display:flex;
+justify-content:center;
+align-items:end;
+gap:6px;
+height:90px;
+margin-top:30px;
+}
+
+.bar{
+width:12px;
+border-radius:20px;
+background:linear-gradient(to top,#06b6d4,#8b5cf6);
+animation:bounce 1s infinite ease-in-out;
+}
+
+.bar:nth-child(2){animation-delay:.1s}
+.bar:nth-child(3){animation-delay:.2s}
+.bar:nth-child(4){animation-delay:.3s}
+.bar:nth-child(5){animation-delay:.4s}
+.bar:nth-child(6){animation-delay:.5s}
+.bar:nth-child(7){animation-delay:.6s}
+
+@keyframes bounce{
+0%,100%{height:15px}
+50%{height:90px}
+}
+
+audio{
+width:100%;
+margin-top:25px;
+}
+
+.mic{
+margin-top:20px;
+text-align:center;
+opacity:.8;
+}
+
+.loading{
+margin-top:20px;
+text-align:center;
+opacity:.7;
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="container">
+
+<div class="logo">صداتو</div>
+
+<div class="subtitle">
+AI Karaoke Experience
+</div>
+
+<div class="inputs">
+
+<input id="artistInput" value="محسن چاوشی">
+
+<input id="songInput" value="برقصا">
+
+</div>
+
+<button onclick="startGame()">
+شروع اجرا
+</button>
+
+<div class="loading" id="loading">
+آهنگ هنوز لود نشده
+</div>
+
+<div class="song-info" id="songInfo">
+آماده اجرا 🎤
+</div>
+
+<div class="note-area">
+
+<div class="note-line note1"></div>
+
+<div class="note-line note2"></div>
+
+<div class="note-line note3"></div>
+
+</div>
+
+<div class="lyrics" id="lyrics">
+منتظر شروع آهنگ...
+</div>
+
+<div class="visualizer">
+
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+
+</div>
+
+<audio id="audio" controls></audio>
+
+<div class="score" id="score">
+0%
+</div>
+
+<div class="mic" id="micStatus">
+میکروفون خاموش است
+</div>
+
+</div>
+
+<script>
+
+const lyricsLines = [
+
+"برقصا که دنیا غمه",
+"دلت هنوز عاشقه",
+"صدامو از قلبت بشنو",
+"هنوز دلت با منه"
+
+];
+
+const audio =
+document.getElementById('audio');
+
+const noteLines =
+document.querySelectorAll('.note-line');
+
+let lyricIndex = 0;
+
+let lyricsInterval;
+
+let scoreInterval;
+
+
+async function startGame(){
+
+const artist =
+document.getElementById('artistInput').value;
+
+const song =
+document.getElementById('songInput').value;
+
+document.getElementById('loading').innerText =
+"در حال پیدا کردن آهنگ...";
+
+document.getElementById('songInfo').innerText =
+"لطفاً صبر کن";
+
+try{
+
+const response = await fetch(
+`https://corsproxy.io/?https://api.deezer.com/search?q=${song} ${artist}`
+);
+
+const data = await response.json();
+
+if(data.data.length === 0){
+
+alert("آهنگ پیدا نشد");
+
+return;
+
+}
+
+const track = data.data[0];
+
+audio.src = track.preview;
+
+document.getElementById('songInfo').innerText =
+track.title + " - " + track.artist.name;
+
+audio.load();
+
+audio.oncanplaythrough = async ()=>{
+
+document.getElementById('loading').innerText =
+"آهنگ آماده اجراست 🎵";
+
+await audio.play();
+
+startLyrics();
+
+startScore();
+
+startMic();
+
+noteLines.forEach(note=>{
+
+note.style.animationPlayState = 'running';
+
+});
+
+};
+
+}catch(e){
+
+document.getElementById('loading').innerText =
+"خطا در دریافت آهنگ";
+
+console.log(e);
+
+}
+
+}
+
+
+function startLyrics(){
+
+const lyrics =
+document.getElementById('lyrics');
+
+lyrics.innerText = lyricsLines[0];
+
+lyricsInterval = setInterval(()=>{
+
+lyricIndex++;
+
+if(lyricIndex >= lyricsLines.length){
+
+lyricIndex = 0;
+
+}
+
+lyrics.innerText =
+lyricsLines[lyricIndex];
+
+},4000);
+
+}
+
+
+function startScore(){
+
+const score =
+document.getElementById('score');
+
+scoreInterval = setInterval(()=>{
+
+const random =
+Math.floor(Math.random()*100);
+
+score.innerText =
+random + "%";
+
+},1000);
+
+}
+
+
+async function startMic(){
+
+try{
+
+await navigator.mediaDevices.getUserMedia({
+audio:true
+});
+
+document.getElementById('micStatus').innerText =
+"میکروفون متصل شد 🎤";
+
+}catch{
+
+document.getElementById('micStatus').innerText =
+"اجازه میکروفون داده نشد";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
